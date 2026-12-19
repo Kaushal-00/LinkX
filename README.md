@@ -1,62 +1,53 @@
+
 # LinkX — URL Shortener & Link Management Platform
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
-![Java](https://img.shields.io/badge/Java-Backend-orange)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-Backend-green)
-![React](https://img.shields.io/badge/React-Frontend-61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-Frontend-3178C6)
-![MySQL](https://img.shields.io/badge/MySQL-Database-blue)
-![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+LinkX is a full-stack, backend-focused URL shortening and link
+management platform designed to convert lengthy URLs into short,
+customizable and easily shareable links.
 
-## Overview
+The platform aims to provide centralized link management, QR code
+generation and detailed link analytics through a clean and
+user-friendly interface.
 
-LinkX is a full-stack URL shortening and link management
-platform designed to convert lengthy URLs into short,
-personalized and easily shareable links.
+## Project Status
 
-The platform aims to provide custom short URLs, QR code
-generation, centralized link management and detailed
-link analytics through a modern and responsive interface.
+Currently under active development.
 
-LinkX focuses on building a secure, scalable and
-maintainable Java backend using Spring Boot, supported
-by a React and TypeScript frontend.
-
-## Current Development Status
-
-Version: v0.1.0
+Current Version: v0.1.0
 
 Phase 01 — Project Planning & Foundation
 
-The initial project foundation includes:
+The initial project foundation, database connectivity and
+frontend-backend integration have been completed.
 
-- Spring Boot backend configuration
-- MySQL database design and connectivity
-- REST API health endpoints
-- React and TypeScript frontend
-- Vite and Tailwind CSS configuration
-- Frontend-backend integration
+## Features
+
+### Implemented
+
+- Spring Boot backend foundation
+- React and TypeScript frontend foundation
+- Tailwind CSS integration
+- MySQL database connectivity
+- Spring Data JPA and Hibernate configuration
+- REST API architecture
 - Centralized CORS configuration
-- Git and GitHub branch management
-- Successful frontend production build
+- Backend and database health APIs
+- Frontend system status page
+- Git-based development workflow
 
-Core URL shortening and link management features
-will be implemented in upcoming development phases.
+### Planned
 
-## Planned Features
-
-- URL shortening with automatically generated aliases
-- Custom short URL aliases
-- Fast URL redirection
-- User authentication and account management
+- URL shortening
+- Random and custom short aliases
+- Public URL redirection
+- User registration and authentication
 - Centralized link management dashboard
-- Link editing, deletion and activation controls
-- Link expiration management
+- Link activation and expiration
+- Search, filtering and sorting
 - QR code generation and download
 - Individual link analytics
 - Click tracking and traffic insights
-- Search, filtering and sorting
-- Responsive light and dark mode interface
+- Responsive light and dark themes
 
 ## Technology Stack
 
@@ -77,7 +68,6 @@ will be implemented in upcoming development phases.
 - Vite
 - Tailwind CSS
 - Fetch API
-- HTML and CSS
 
 ### Database
 
@@ -89,55 +79,51 @@ will be implemented in upcoming development phases.
 
 - IntelliJ IDEA
 - Visual Studio Code
-- MySQL Workbench
 - Postman
+- MySQL Workbench
 - Git and GitHub
-- npm
 
 ## System Architecture
 
-Browser / React Frontend
-        |
-        | HTTP / REST API
-        |
-Spring Boot Backend
-        |
-        | Controller
-        | Service (planned)
-        | Repository (planned)
-        |
-Spring Data JPA / Hibernate
-        |
-        |
-MySQL Database
+```mermaid
+flowchart TD
+    A[React + TypeScript Frontend]
+    B[Spring Boot REST API]
+    C[Service Layer]
+    D[Repository Layer]
+    E[Spring Data JPA / Hibernate]
+    F[(MySQL Database)]
 
-The application follows a monolithic backend
-architecture with a separate React frontend,
-maintained within a single Git repository.
+    A <-->|HTTP / JSON| B
+    B --> C
+    C --> D
+    D --> E
+    E <--> F
+```
+
+The application follows a monolithic backend architecture
+with a separate React frontend maintained in a single repository.
+
+The service and repository layers will be expanded during
+the upcoming development phases.
 
 ## Project Structure
 
 ```text
 LinkX/
 ├── backend/
-│   └── linkx-backend/
-│       ├── src/
-│       ├── pom.xml
-│       ├── mvnw
-│       └── mvnw.cmd
+│   ├── .mvn/
+│   ├── src/
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
 ├── frontend/
 │   ├── public/
 │   ├── src/
-│   │   ├── assets/
-│   │   ├── config/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── types/
 │   ├── package.json
-│   ├── package-lock.json
+│   ├── tsconfig.json
 │   └── vite.config.ts
 ├── Docs/
-│   └── database-design.md
 ├── .gitignore
 └── README.md
 ```
@@ -146,13 +132,11 @@ LinkX/
 
 ### Prerequisites
 
-- JDK compatible with the backend pom.xml
-- Node.js 22.12 or compatible newer version
-- npm
+- JDK 25
 - MySQL Server
+- Node.js 22.12.0 or compatible newer version
+- npm
 - Git
-- IntelliJ IDEA or another Java IDE
-- Visual Studio Code or another frontend editor
 
 ### 1. Clone the Repository
 
@@ -161,49 +145,53 @@ git clone https://github.com/Kaushal-00/LinkX.git
 cd LinkX
 ```
 
-### 2. Configure MySQL Database
+### 2. Database Configuration
 
-Create the database:
+Create a MySQL database:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS linkx_db;
 ```
 
-Configure the database username and password
-according to your local MySQL installation.
-
-Review the backend configuration file:
+Configure the database connection using the properties
+defined in:
 
 ```text
-backend/linkx-backend/src/main/resources/application.properties
+backend/src/main/resources/application.properties
 ```
 
-Provide the required database credentials through
-your local application configuration or IDE
-environment variables.
+Provide your local database credentials through environment
+variables or your IDE run configuration as required.
 
-Do not commit sensitive credentials to GitHub.
+Do not commit database passwords or other sensitive credentials.
 
 ### 3. Start the Backend
 
-Navigate to the backend project:
+Navigate to the backend directory:
 
-```powershell
-cd backend/linkx-backend
+```bash
+cd backend
 ```
 
-Run the Spring Boot application:
+For Windows:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Alternatively, open the backend project in IntelliJ IDEA
-and run the main Spring Boot application class.
+For Linux or macOS:
+
+```bash
+./mvnw spring-boot:run
+```
 
 Backend URL:
 
+```text
 http://localhost:8080
+```
+
+The backend can also be started using IntelliJ IDEA.
 
 ### 4. Start the Frontend
 
@@ -217,60 +205,54 @@ npm run dev
 
 Frontend URL:
 
+```text
 http://localhost:5173
-
-### 5. Build the Frontend
-
-```bash
-npm run build
 ```
 
-The production build is generated inside frontend/dist.
+### 5. Verify the Application
+
+Open the frontend in your browser and verify that the
+frontend, backend and database services are operational.
 
 ## Available REST APIs
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | /api/v1/health | Check backend availability |
-| GET | /api/v1/health/database | Check database connectivity |
+| GET | /api/v1/health | Backend health status |
+| GET | /api/v1/health/database | Database connectivity status |
 
-Additional REST APIs will be introduced during
-subsequent development phases.
+Additional REST APIs will be introduced in upcoming phases.
 
 ## Development Roadmap
 
-- [x] Phase 01 — Project Planning & Foundation
-- [ ] Phase 02 — Core URL Shortening & Redirection
-- [ ] Phase 03 — Authentication & Link Management
-- [ ] Phase 04 — QR Code Generation & Analytics
-- [ ] Phase 05 — Frontend Development & Integration
-- [ ] Phase 06 — Testing, Optimization & Deployment
+| Phase | Description | Status |
+|-------|-------------|--------|
+| 01 | Project Planning & Foundation | Completed |
+| 02 | Core URL Shortening & Redirection | Planned |
+| 03 | Authentication & Link Management | Planned |
+| 04 | QR Code Generation & Analytics | Planned |
+| 05 | Frontend Development & Integration | Planned |
+| 06 | Testing, Optimization & Deployment | Planned |
 
-## Git Branch Strategy
+## Git Branching Strategy
 
-| Branch | Purpose |
-|--------|---------|
-| main | Stable project releases |
-| develop | Integration and ongoing development |
-| feature/* | Individual feature development |
-| fix/* | Bug fixes and improvements |
+- main — Stable releases
+- develop — Integrated development
+- feature/* — Feature development
+- fix/* — Bug fixes
 
 ## Documentation
 
-- [Database Design](Docs/database-design.md)
+Project documentation is maintained in the `Docs/` directory.
 
 ## Author
 
-Kaushal Kathiriya
+**Kaushal Kathiriya**
 
 Java Full Stack Developer | Information Technology Undergraduate
 
 GitHub: https://github.com/Kaushal-00
 
-## Project Status
+---
 
-LinkX is currently under active development.
-
-The project is being developed incrementally,
-with an emphasis on clean architecture,
-practical backend engineering and maintainable code.
+LinkX — Shorten. Share. Track.
