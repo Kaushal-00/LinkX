@@ -1,0 +1,23 @@
+# IDE configuration
+.idea/
+*.iml
+.vscode/
+
+# Backend build files
+target/
+
+# Frontend dependencies and build files
+node_modules/
+dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
