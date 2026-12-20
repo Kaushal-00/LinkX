@@ -4,6 +4,8 @@ import com.linkx.backend.dto.request.CreateLinkRequest;
 import com.linkx.backend.dto.response.LinkResponse;
 import com.linkx.backend.entity.Link;
 import com.linkx.backend.exception.AliasAlreadyExistsException;
+import com.linkx.backend.exception.LinkNotFoundException;
+import com.linkx.backend.exception.LinkUnavailableException;
 import com.linkx.backend.repository.ILinkRepository;
 import com.linkx.backend.service.ILinkService;
 import com.linkx.backend.util.AliasGenerator;
@@ -12,6 +14,9 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.util.Optional;
 
 @Service
 public class LinkServiceImpl implements ILinkService {
@@ -83,6 +88,49 @@ public class LinkServiceImpl implements ILinkService {
     public boolean isAliasAvailable(String alias) {
 
         return aliasGenerator.isAliasAvailable(alias);
+    }
+
+
+    // Get Original URL for Redirection
+
+    @Override
+    public String getOriginalUrl(String shortCode) {
+
+        // Find link using short code
+
+        Optional<Link> result =
+                linkRepository.findByShortCode(shortCode);
+
+        // Check whether the link exists
+
+        if (result.isEmpty()) {
+            throw new LinkNotFoundException(shortCode);
+        }
+
+        Link link = result.get();
+
+        // Check whether the link is active
+
+        if (!link.isActive()) {
+
+            throw new LinkUnavailableException(
+                    "This link is inactive"
+            );
+        }
+
+        // Check whether the link has expired
+
+        if (link.getExpiresAt() != null &&
+                !link.getExpiresAt().isAfter(Instant.now())) {
+
+            throw new LinkUnavailableException(
+                    "This link has expired"
+            );
+        }
+
+        // Return the original URL
+
+        return link.getOriginalUrl();
     }
 
 

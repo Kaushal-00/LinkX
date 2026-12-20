@@ -9,4 +9,5 @@ public interface ILinkService {
 
     boolean isAliasAvailable(String alias);
 
+    String getOriginalUrl(String shortCode);
 }
