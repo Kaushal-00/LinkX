@@ -1,4 +1,3 @@
-
 # LinkX — URL Shortener & Link Management Platform
 
 LinkX is a full-stack, backend-focused URL shortening and link
@@ -13,12 +12,32 @@ user-friendly interface.
 
 Currently under active development.
 
-Current Version: v0.1.0
+Current Version: v0.2.0
 
-Phase 01 — Project Planning & Foundation
+### Phase 01 — Project Planning & Foundation ✅
 
-The initial project foundation, database connectivity and
-frontend-backend integration have been completed.
+- Project structure and Git repository setup
+- Spring Boot backend configuration
+- MySQL database configuration
+- React, TypeScript, Vite and Tailwind CSS setup
+- Backend and database health APIs
+- Frontend and backend connectivity
+
+### Phase 02 — Core URL Shortening & Redirection ✅
+
+- URL shortening with automatically generated short codes
+- Custom alias creation and validation
+- SecureRandom-based short code generation
+- Alias availability checking
+- Database-level alias uniqueness
+- Case-sensitive short codes
+- Optional link expiration
+- Active and inactive link handling
+- Public URL redirection using HTTP 302
+- Request validation
+- Centralized exception handling
+- Consistent JSON error responses
+- Manual REST API testing using Postman
 
 ## Features
 
@@ -34,20 +53,27 @@ frontend-backend integration have been completed.
 - Backend and database health APIs
 - Frontend system status page
 - Git-based development workflow
+- URL shortening with random and custom aliases
+- Alias availability checking and validation
+- Unique and case-sensitive short codes
+- Optional link expiration
+- Active and inactive link handling
+- Public URL redirection
+- Centralized exception handling and JSON error responses
 
 ### Planned
 
-- URL shortening
-- Random and custom short aliases
-- Public URL redirection
 - User registration and authentication
+- User management and link ownership
 - Centralized link management dashboard
-- Link activation and expiration
+- Link activation and deactivation through management APIs
+- Link expiration management
 - Search, filtering and sorting
 - QR code generation and download
 - Individual link analytics
 - Click tracking and traffic insights
 - Responsive light and dark themes
+- Application deployment
 
 ## Technology Stack
 
@@ -104,8 +130,13 @@ flowchart TD
 The application follows a monolithic backend architecture
 with a separate React frontend maintained in a single repository.
 
-The service and repository layers will be expanded during
-the upcoming development phases.
+The backend follows a layered architecture that separates
+request handling, business logic and database operations.
+
+The service and repository layers currently support core URL
+shortening, alias availability checking and public URL redirection.
+
+These layers will be expanded during the upcoming development phases.
 
 ## Project Structure
 
@@ -214,12 +245,142 @@ http://localhost:5173
 Open the frontend in your browser and verify that the
 frontend, backend and database services are operational.
 
-## Available REST APIs
+The available backend REST APIs can also be tested
+independently using Postman.
+
+## API Documentation
+
+### Base URL
+
+```text
+http://localhost:8080
+```
+
+### Available Endpoints
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | /api/v1/health | Backend health status |
-| GET | /api/v1/health/database | Database connectivity status |
+| GET | `/api/v1/health` | Backend health status |
+| GET | `/api/v1/health/database` | Database connectivity status |
+| POST | `/api/v1/links` | Create a shortened URL |
+| GET | `/api/v1/links/availability?alias={alias}` | Check alias availability |
+| GET | `/r/{shortCode}` | Redirect to the original URL |
+
+### Backend Health
+
+**GET** `/api/v1/health`
+
+Checks whether the Spring Boot backend is running
+and available to receive requests.
+
+### Database Health
+
+**GET** `/api/v1/health/database`
+
+Checks whether the backend can successfully connect
+to the MySQL database.
+
+### Create Shortened Link
+
+**POST** `/api/v1/links`
+
+Content-Type: `application/json`
+
+Request:
+
+```json
+{
+    "originalUrl": "https://github.com/Kaushal-00",
+    "customAlias": "my-github",
+    "title": "My GitHub"
+}
+```
+
+The `customAlias`, `title` and `expiresAt` fields are optional.
+
+If `customAlias` is omitted, the application automatically
+generates a unique seven-character short code.
+
+A successful request returns HTTP `201 Created`
+with the created link details.
+
+### Check Alias Availability
+
+**GET** `/api/v1/links/availability?alias=my-github`
+
+Checks whether the requested custom alias is available
+for creating a shortened link.
+
+Example response:
+
+```json
+{
+    "alias": "my-github",
+    "available": false
+}
+```
+
+An availability value of `true` indicates that the alias
+is currently available.
+
+An availability value of `false` indicates that the alias
+is already in use.
+
+Alias availability is checked again during link creation
+to prevent duplicate short codes.
+
+### Public URL Redirection
+
+**GET** `/r/my-github`
+
+Returns HTTP `302 Found` with the original URL in the
+`Location` response header.
+
+Example response header:
+
+```http
+HTTP/1.1 302 Found
+Location: https://github.com/Kaushal-00
+```
+
+The application verifies that the shortened link exists,
+is active and has not expired before performing redirection.
+
+If the shortened link does not exist, the application
+returns HTTP `404 Not Found`.
+
+If the shortened link is inactive or expired, the application
+returns HTTP `410 Gone`.
+
+### HTTP Status Codes
+
+| Status | Description |
+|--------|-------------|
+| 200 OK | Successful request |
+| 201 Created | Shortened link created |
+| 302 Found | Successful URL redirection |
+| 400 Bad Request | Invalid request or validation failure |
+| 404 Not Found | Shortened link does not exist |
+| 409 Conflict | Custom alias already exists |
+| 410 Gone | Link is inactive or expired |
+| 500 Internal Server Error | Unexpected server-side error |
+
+### Business and Validation Error Response
+
+The application uses centralized exception handling to
+provide consistent JSON error responses.
+
+Example response:
+
+```json
+{
+    "timestamp": "2026-12-21T10:30:00Z",
+    "status": 404,
+    "message": "Link not found: abc123",
+    "path": "/r/abc123",
+    "errors": []
+}
+```
 
 Additional REST APIs will be introduced in upcoming phases.
 
@@ -228,7 +389,7 @@ Additional REST APIs will be introduced in upcoming phases.
 | Phase | Description | Status |
 |-------|-------------|--------|
 | 01 | Project Planning & Foundation | Completed |
-| 02 | Core URL Shortening & Redirection | Planned |
+| 02 | Core URL Shortening & Redirection | Completed |
 | 03 | Authentication & Link Management | Planned |
 | 04 | QR Code Generation & Analytics | Planned |
 | 05 | Frontend Development & Integration | Planned |
