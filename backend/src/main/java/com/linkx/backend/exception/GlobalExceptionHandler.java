@@ -167,6 +167,22 @@ public class GlobalExceptionHandler {
     }
 
 
+    // Handle Duplicate User Account
+
+    @ExceptionHandler(AccountAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateAccount(
+            AccountAlreadyExistsException e,
+            HttpServletRequest request) {
+
+        return buildErrorResponse(
+                HttpStatus.CONFLICT,
+                e.getMessage(),
+                request,
+                List.of()
+        );
+    }
+
+
     // Common Error Response Builder
 
     private ResponseEntity<ErrorResponse> buildErrorResponse(
