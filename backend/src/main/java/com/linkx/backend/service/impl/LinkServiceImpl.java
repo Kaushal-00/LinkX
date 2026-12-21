@@ -11,6 +11,7 @@ import com.linkx.backend.service.ILinkService;
 import com.linkx.backend.util.AliasGenerator;
 
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class LinkServiceImpl implements ILinkService {
 
     // Constructor Injection
 
+    @Autowired
     public LinkServiceImpl(
             ILinkRepository linkRepository,
             AliasGenerator aliasGenerator,

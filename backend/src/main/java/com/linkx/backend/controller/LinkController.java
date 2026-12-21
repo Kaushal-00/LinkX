@@ -7,6 +7,7 @@ import com.linkx.backend.service.ILinkService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +23,7 @@ public class LinkController {
 
     // Constructor Injection
 
+    @Autowired
     public LinkController(ILinkService linkService) {
         this.linkService = linkService;
     }

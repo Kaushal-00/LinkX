@@ -3,6 +3,7 @@ package com.linkx.backend.util;
 import com.linkx.backend.repository.ILinkRepository;
 import com.linkx.backend.exception.AliasAlreadyExistsException;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;
@@ -26,6 +27,7 @@ public class AliasGenerator {
 
     // Constructor Injection
 
+    @Autowired
     public AliasGenerator(ILinkRepository linkRepository) {
         this.linkRepository = linkRepository;
     }

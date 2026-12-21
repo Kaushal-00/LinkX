@@ -1,6 +1,6 @@
-
 package com.linkx.backend.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.dao.DataAccessException;
@@ -16,6 +16,7 @@ public class HealthController {
 
     private final JdbcTemplate jdbcTemplate;
 
+    @Autowired
     public HealthController(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }

@@ -2,6 +2,7 @@ package com.linkx.backend.controller;
 
 import com.linkx.backend.service.ILinkService;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ public class RedirectController {
 
     // Constructor Injection
 
+    @Autowired
     public RedirectController(ILinkService linkService) {
         this.linkService = linkService;
     }
