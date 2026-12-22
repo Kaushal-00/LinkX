@@ -1,9 +1,12 @@
 package com.linkx.backend.service.impl;
 
 import com.linkx.backend.dto.request.RegisterRequest;
+import com.linkx.backend.dto.request.UpdateProfileRequest;
+import com.linkx.backend.dto.request.ChangePasswordRequest;
 import com.linkx.backend.dto.response.UserResponse;
 import com.linkx.backend.entity.User;
 import com.linkx.backend.exception.AccountAlreadyExistsException;
+import com.linkx.backend.exception.InvalidPasswordException;
 import com.linkx.backend.repository.IUserRepository;
 import com.linkx.backend.service.IAuthService;
 
@@ -15,9 +18,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionInformation;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -28,16 +34,20 @@ public class AuthServiceImpl implements IAuthService {
 
     private final PasswordEncoder passwordEncoder;
 
+    private final SessionRegistry sessionRegistry;
+
 
     // Constructor Injection
 
     @Autowired
     public AuthServiceImpl(
             IUserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            SessionRegistry sessionRegistry) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.sessionRegistry = sessionRegistry;
     }
 
 
@@ -115,13 +125,155 @@ public class AuthServiceImpl implements IAuthService {
     @Override
     public UserResponse getCurrentUser() {
 
-        // Retrieve authentication information
+        User user = getAuthenticatedUser();
+
+        return mapToResponse(user);
+    }
+
+
+    // Check Username Availability
+
+    @Override
+    public boolean isUsernameAvailable(String username) {
+
+        User user = getAuthenticatedUser();
+
+        String normalizedUsername =
+                username.toLowerCase(Locale.ROOT);
+
+        if (user.getUsername().equals(normalizedUsername)) {
+
+            return true;
+        }
+
+        return !userRepository.existsByUsername(normalizedUsername);
+    }
+
+
+    // Update User Profile
+
+    @Override
+    public UserResponse updateProfile(UpdateProfileRequest request) {
+
+        User user = getAuthenticatedUser();
+
+        String name = request.name().trim();
+
+        String username =
+                request.username().toLowerCase(Locale.ROOT);
+
+
+        // Check Whether Username Has Changed
+
+        if (!user.getUsername().equals(username)) {
+
+            if (userRepository.existsByUsername(username)) {
+
+                throw new AccountAlreadyExistsException();
+            }
+        }
+
+
+        // Update Profile Information
+
+        user.setName(name);
+
+        user.setUsername(username);
+
+
+        // Save Updated User
+
+        try {
+
+            User updatedUser =
+                    userRepository.saveAndFlush(user);
+
+            return mapToResponse(updatedUser);
+
+        } catch (DataIntegrityViolationException e) {
+
+            if (isDuplicateAccount(e)) {
+
+                throw new AccountAlreadyExistsException();
+            }
+
+            throw e;
+        }
+    }
+
+
+    // Change Password
+
+    @Override
+    public void changePassword(ChangePasswordRequest request) {
+
+        User user = getAuthenticatedUser();
+
+
+        // Verify Current Password
+
+        boolean validPassword = passwordEncoder.matches(
+                request.currentPassword(),
+                user.getPasswordHash()
+        );
+
+        if (!validPassword) {
+
+            throw new InvalidPasswordException(
+                    "Current password is incorrect"
+            );
+        }
+
+
+        // Prevent Reusing Current Password
+
+        if (request.currentPassword().equals(request.newPassword())) {
+
+            throw new InvalidPasswordException(
+                    "New password must be different from current password"
+            );
+        }
+
+
+        // Hash New Password
+
+        String newPasswordHash =
+                passwordEncoder.encode(request.newPassword());
+
+
+        // Update Password in Database
+
+        user.setPasswordHash(newPasswordHash);
+
+        userRepository.saveAndFlush(user);
+
+
+        // Expire Existing Authenticated Sessions
 
         Authentication authentication =
                 SecurityContextHolder.getContext()
                         .getAuthentication();
 
-        // Check whether the user is authenticated
+        List<SessionInformation> sessions =
+                sessionRegistry.getAllSessions(
+                        authentication.getPrincipal(),
+                        false
+                );
+
+        for (SessionInformation session : sessions) {
+
+            session.expireNow();
+        }
+    }
+
+
+    // Retrieve Authenticated User Entity
+
+    private User getAuthenticatedUser() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext()
+                        .getAuthentication();
 
         if (authentication == null ||
                 !authentication.isAuthenticated() ||
@@ -132,16 +284,10 @@ public class AuthServiceImpl implements IAuthService {
             );
         }
 
-        // Retrieve email from the authentication object
-
         String email = authentication.getName();
-
-        // Find the user in the database
 
         Optional<User> result =
                 userRepository.findByEmail(email);
-
-        // Check whether the user exists
 
         if (result.isEmpty()) {
 
@@ -152,8 +298,6 @@ public class AuthServiceImpl implements IAuthService {
 
         User user = result.get();
 
-        // Check whether the account is active
-
         if (!user.isActive()) {
 
             throw new AuthenticationCredentialsNotFoundException(
@@ -161,9 +305,7 @@ public class AuthServiceImpl implements IAuthService {
             );
         }
 
-        // Convert User entity into UserResponse DTO
-
-        return mapToResponse(user);
+        return user;
     }
 
 

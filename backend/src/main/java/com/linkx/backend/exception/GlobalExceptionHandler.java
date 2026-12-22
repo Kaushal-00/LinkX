@@ -183,6 +183,22 @@ public class GlobalExceptionHandler {
     }
 
 
+    // Handle Invalid Password
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPassword(
+            InvalidPasswordException exception,
+            HttpServletRequest request) {
+
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                exception.getMessage(),
+                request,
+                List.of()
+        );
+    }
+
+
     // Common Error Response Builder
 
     private ResponseEntity<ErrorResponse> buildErrorResponse(

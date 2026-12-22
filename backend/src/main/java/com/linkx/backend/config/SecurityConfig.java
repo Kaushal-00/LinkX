@@ -19,18 +19,19 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService;
-
     private final PasswordEncoder passwordEncoder;
-
     private final SecurityExceptionHandler securityExceptionHandler;
 
 
@@ -62,6 +63,24 @@ public class SecurityConfig {
     }
 
 
+    // Maintain Authenticated Session Information
+
+    @Bean
+    public SessionRegistry sessionRegistry() {
+
+        return new SessionRegistryImpl();
+    }
+
+
+    // Publish Session Lifecycle Events
+
+    @Bean
+    public HttpSessionEventPublisher httpSessionEventPublisher() {
+
+        return new HttpSessionEventPublisher();
+    }
+
+
     // Security Filter Chain
 
     @Bean
@@ -83,8 +102,17 @@ public class SecurityConfig {
                 // Session Management
 
                 .sessionManagement(session -> session
+
                         .sessionCreationPolicy(
                                 SessionCreationPolicy.IF_REQUIRED
+                        )
+
+                        .maximumSessions(-1)
+
+                        .sessionRegistry(sessionRegistry())
+
+                        .expiredSessionStrategy(
+                                securityExceptionHandler::handleExpiredSession
                         )
                 )
 

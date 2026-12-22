@@ -15,6 +15,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.session.SessionInformationExpiredEvent;
 
 import org.springframework.stereotype.Component;
 
@@ -116,6 +117,21 @@ public class SecurityExceptionHandler implements
                 response,
                 HttpStatus.FORBIDDEN,
                 "Access denied"
+        );
+    }
+
+
+    // Handle Expired Authenticated Sessions
+
+    public void handleExpiredSession(
+            SessionInformationExpiredEvent event)
+            throws IOException {
+
+        writeErrorResponse(
+                event.getRequest(),
+                event.getResponse(),
+                HttpStatus.UNAUTHORIZED,
+                "Session expired. Please log in again"
         );
     }
 
