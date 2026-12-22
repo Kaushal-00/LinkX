@@ -11,10 +11,15 @@ import org.hibernate.exception.ConstraintViolationException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 public class AuthServiceImpl implements IAuthService {
@@ -105,6 +110,63 @@ public class AuthServiceImpl implements IAuthService {
     }
 
 
+    // Get Currently Authenticated User
+
+    @Override
+    public UserResponse getCurrentUser() {
+
+        // Retrieve authentication information
+
+        Authentication authentication =
+                SecurityContextHolder.getContext()
+                        .getAuthentication();
+
+        // Check whether the user is authenticated
+
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                authentication instanceof AnonymousAuthenticationToken) {
+
+            throw new AuthenticationCredentialsNotFoundException(
+                    "Authentication required"
+            );
+        }
+
+        // Retrieve email from the authentication object
+
+        String email = authentication.getName();
+
+        // Find the user in the database
+
+        Optional<User> result =
+                userRepository.findByEmail(email);
+
+        // Check whether the user exists
+
+        if (result.isEmpty()) {
+
+            throw new AuthenticationCredentialsNotFoundException(
+                    "Authentication required"
+            );
+        }
+
+        User user = result.get();
+
+        // Check whether the account is active
+
+        if (!user.isActive()) {
+
+            throw new AuthenticationCredentialsNotFoundException(
+                    "Authentication required"
+            );
+        }
+
+        // Convert User entity into UserResponse DTO
+
+        return mapToResponse(user);
+    }
+
+
     // Convert Entity to Response DTO
 
     private UserResponse mapToResponse(User user) {
@@ -135,6 +197,7 @@ public class AuthServiceImpl implements IAuthService {
                 String constraint = violation.getConstraintName();
 
                 if (constraint == null) {
+
                     return false;
                 }
 

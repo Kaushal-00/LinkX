@@ -31,7 +31,7 @@ public class AuthController {
     }
 
 
-    // Register New User
+    // User Registration
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(
@@ -47,7 +47,7 @@ public class AuthController {
     }
 
 
-    // Get CSRF Token
+    // Retrieve CSRF Token
 
     @GetMapping("/csrf")
     public ResponseEntity<Map<String, String>> getCsrfToken(
@@ -57,6 +57,21 @@ public class AuthController {
                 "headerName", csrfToken.getHeaderName(),
                 "token", csrfToken.getToken()
         );
+
+        return ResponseEntity
+                .ok()
+                .cacheControl(CacheControl.noStore())
+                .body(response);
+    }
+
+
+    // Get Currently Authenticated User
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getCurrentUser() {
+
+        UserResponse response =
+                authService.getCurrentUser();
 
         return ResponseEntity
                 .ok()

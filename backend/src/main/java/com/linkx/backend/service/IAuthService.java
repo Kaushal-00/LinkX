@@ -6,4 +6,6 @@ import com.linkx.backend.dto.response.UserResponse;
 public interface IAuthService {
 
     UserResponse register(RegisterRequest request);
+
+    UserResponse getCurrentUser();
 }
