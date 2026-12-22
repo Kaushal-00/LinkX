@@ -4,8 +4,7 @@ import com.linkx.backend.dto.request.CreateLinkRequest;
 import com.linkx.backend.dto.request.UpdateLinkRequest;
 import com.linkx.backend.dto.request.UpdateLinkStatusRequest;
 import com.linkx.backend.dto.response.LinkResponse;
-
-import java.util.List;
+import com.linkx.backend.dto.response.LinkPageResponse;
 
 public interface ILinkService {
 
@@ -15,11 +14,20 @@ public interface ILinkService {
 
     String getOriginalUrl(String shortCode);
 
-    List<LinkResponse> getMyLinks();
+    LinkPageResponse getMyLinks(
+            String search,
+            String status,
+            int page,
+            int size,
+            String sort
+    );
 
     LinkResponse getMyLink(Long id);
 
-    LinkResponse updateLink(Long id, UpdateLinkRequest request);
+    LinkResponse updateLink(
+            Long id,
+            UpdateLinkRequest request
+    );
 
     LinkResponse updateLinkStatus(
             Long id,

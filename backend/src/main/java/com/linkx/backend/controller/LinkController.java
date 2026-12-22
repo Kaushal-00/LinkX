@@ -4,9 +4,13 @@ import com.linkx.backend.dto.request.CreateLinkRequest;
 import com.linkx.backend.dto.request.UpdateLinkRequest;
 import com.linkx.backend.dto.request.UpdateLinkStatusRequest;
 import com.linkx.backend.dto.response.LinkResponse;
+import com.linkx.backend.dto.response.LinkPageResponse;
 import com.linkx.backend.service.ILinkService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +19,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -70,16 +73,48 @@ public class LinkController {
     }
 
 
-    // Retrieve All Links Owned by Current User
+    // Search, Filter, Sort and Paginate User Links
 
     @GetMapping
-    public ResponseEntity<List<LinkResponse>> getMyLinks() {
+    public ResponseEntity<LinkPageResponse> getMyLinks(
 
-        List<LinkResponse> response =
-                linkService.getMyLinks();
+            @RequestParam(defaultValue = "")
+            @Size(max = 200, message = "Search cannot exceed 200 characters")
+            String search,
 
-        return ResponseEntity
-                .ok()
+            @RequestParam(defaultValue = "ALL")
+            @Pattern(
+                    regexp = "(?i)^(ALL|ACTIVE|INACTIVE|EXPIRED)$",
+                    message = "Invalid link status"
+            )
+            String status,
+
+            @RequestParam(defaultValue = "0")
+            @Min(value = 0, message = "Page cannot be negative")
+            @Max(value = 1000000, message = "Page number is too large")
+            int page,
+
+            @RequestParam(defaultValue = "10")
+            @Min(value = 1, message = "Page size must be at least 1")
+            @Max(value = 100, message = "Page size cannot exceed 100")
+            int size,
+
+            @RequestParam(defaultValue = "newest")
+            @Pattern(
+                    regexp = "(?i)^(newest|oldest|title)$",
+                    message = "Invalid sorting option"
+            )
+            String sort) {
+
+        LinkPageResponse response = linkService.getMyLinks(
+                search,
+                status,
+                page,
+                size,
+                sort
+        );
+
+        return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(response);
     }

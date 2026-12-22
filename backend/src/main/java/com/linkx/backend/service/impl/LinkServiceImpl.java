@@ -4,6 +4,7 @@ import com.linkx.backend.dto.request.CreateLinkRequest;
 import com.linkx.backend.dto.request.UpdateLinkRequest;
 import com.linkx.backend.dto.request.UpdateLinkStatusRequest;
 import com.linkx.backend.dto.response.LinkResponse;
+import com.linkx.backend.dto.response.LinkPageResponse;
 import com.linkx.backend.entity.Link;
 import com.linkx.backend.entity.User;
 import com.linkx.backend.exception.AliasAlreadyExistsException;
@@ -18,12 +19,17 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -102,27 +108,76 @@ public class LinkServiceImpl implements ILinkService {
     }
 
 
-    // Retrieve All Links Owned by Current User
+    // Search, Filter, Sort and Paginate User Links
 
     @Override
-    public List<LinkResponse> getMyLinks() {
+    @Transactional(readOnly = true)
+    public LinkPageResponse getMyLinks(
+            String search,
+            String status,
+            int page,
+            int size,
+            String sort) {
+
+        // Get currently authenticated user
 
         User user = authService.getAuthenticatedUser();
 
-        List<Link> links =
-                linkRepository
-                        .findAllByUser_IdAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(
-                                user.getId()
-                        );
 
-        List<LinkResponse> responses = new ArrayList<>();
+        // Prepare search and filter values
 
-        for (Link link : links) {
+        String searchPattern = buildSearchPattern(search);
 
-            responses.add(mapToResponse(link));
+        String filterStatus =
+                status.toUpperCase(Locale.ROOT);
+
+
+        // Prepare sorting
+
+        Sort sorting = getLinkSort(sort);
+
+
+        // Prepare pagination
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                sorting
+        );
+
+
+        // Retrieve matching links from database
+
+        Page<Link> linkPage = linkRepository.searchLinks(
+                user.getId(),
+                searchPattern,
+                filterStatus,
+                Instant.now(),
+                pageable
+        );
+
+
+        // Convert Link entities into response DTOs
+
+        List<LinkResponse> links = new ArrayList<>();
+
+        for (Link link : linkPage.getContent()) {
+
+            links.add(mapToResponse(link));
         }
 
-        return responses;
+
+        // Return links with pagination information
+
+        return new LinkPageResponse(
+                links,
+                linkPage.getNumber(),
+                linkPage.getSize(),
+                linkPage.getTotalElements(),
+                linkPage.getTotalPages(),
+                linkPage.isFirst(),
+                linkPage.isLast()
+        );
     }
 
 
@@ -288,6 +343,53 @@ public class LinkServiceImpl implements ILinkService {
         }
 
         return link.getOriginalUrl();
+    }
+
+
+    // Prepare Link Sorting
+
+    private Sort getLinkSort(String sort) {
+
+        if ("oldest".equalsIgnoreCase(sort)) {
+
+            return Sort.by(
+                    Sort.Direction.ASC,
+                    "createdAt",
+                    "id"
+            );
+        }
+
+        if ("title".equalsIgnoreCase(sort)) {
+
+            return Sort.by(
+                    Sort.Direction.ASC,
+                    "title",
+                    "id"
+            );
+        }
+
+        // Default: Newest First
+
+        return Sort.by(
+                Sort.Direction.DESC,
+                "createdAt",
+                "id"
+        );
+    }
+
+
+    // Prepare Search Pattern
+
+    private String buildSearchPattern(String search) {
+
+        String keyword = search.strip()
+                .toLowerCase(Locale.ROOT);
+
+        keyword = keyword.replace("!", "!!");
+        keyword = keyword.replace("%", "!%");
+        keyword = keyword.replace("_", "!_");
+
+        return "%" + keyword + "%";
     }
 
 
