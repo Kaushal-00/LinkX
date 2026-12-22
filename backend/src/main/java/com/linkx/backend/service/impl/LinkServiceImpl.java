@@ -3,11 +3,13 @@ package com.linkx.backend.service.impl;
 import com.linkx.backend.dto.request.CreateLinkRequest;
 import com.linkx.backend.dto.response.LinkResponse;
 import com.linkx.backend.entity.Link;
+import com.linkx.backend.entity.User;
 import com.linkx.backend.exception.AliasAlreadyExistsException;
 import com.linkx.backend.exception.LinkNotFoundException;
 import com.linkx.backend.exception.LinkUnavailableException;
 import com.linkx.backend.repository.ILinkRepository;
 import com.linkx.backend.service.ILinkService;
+import com.linkx.backend.service.IAuthService;
 import com.linkx.backend.util.AliasGenerator;
 
 import org.hibernate.exception.ConstraintViolationException;
@@ -17,6 +19,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -24,6 +28,7 @@ public class LinkServiceImpl implements ILinkService {
 
     private final ILinkRepository linkRepository;
     private final AliasGenerator aliasGenerator;
+    private final IAuthService authService;
     private final String baseUrl;
 
 
@@ -33,10 +38,12 @@ public class LinkServiceImpl implements ILinkService {
     public LinkServiceImpl(
             ILinkRepository linkRepository,
             AliasGenerator aliasGenerator,
+            IAuthService authService,
             @Value("${linkx.base-url}") String baseUrl) {
 
         this.linkRepository = linkRepository;
         this.aliasGenerator = aliasGenerator;
+        this.authService = authService;
         this.baseUrl = baseUrl;
     }
 
@@ -45,6 +52,11 @@ public class LinkServiceImpl implements ILinkService {
 
     @Override
     public LinkResponse createLink(CreateLinkRequest request) {
+
+        // Retrieve Authenticated User
+
+        User user = authService.getAuthenticatedUser();
+
 
         for (int attempt = 0; attempt < 3; attempt++) {
 
@@ -55,7 +67,8 @@ public class LinkServiceImpl implements ILinkService {
                     request.originalUrl(),
                     shortCode,
                     request.title(),
-                    request.expiresAt()
+                    request.expiresAt(),
+                    user
             );
 
             try {
@@ -67,10 +80,12 @@ public class LinkServiceImpl implements ILinkService {
             } catch (DataIntegrityViolationException e) {
 
                 if (!isShortCodeConflict(e)) {
+
                     throw e;
                 }
 
                 if (request.customAlias() != null) {
+
                     throw new AliasAlreadyExistsException(shortCode);
                 }
 
@@ -81,6 +96,53 @@ public class LinkServiceImpl implements ILinkService {
         throw new IllegalStateException(
                 "Unable to create a unique shortened link"
         );
+    }
+
+
+    // Retrieve All Links Owned by Current User
+
+    @Override
+    public List<LinkResponse> getMyLinks() {
+
+        User user = authService.getAuthenticatedUser();
+
+        List<Link> links =
+                linkRepository.findAllByUser_IdOrderByCreatedAtDescIdDesc(
+                        user.getId()
+                );
+
+        List<LinkResponse> responses = new ArrayList<>();
+
+        for (Link link : links) {
+
+            responses.add(mapToResponse(link));
+        }
+
+        return responses;
+    }
+
+
+    // Retrieve Individual Link Owned by Current User
+
+    @Override
+    public LinkResponse getMyLink(Long id) {
+
+        User user = authService.getAuthenticatedUser();
+
+        Optional<Link> result =
+                linkRepository.findByIdAndUser_Id(
+                        id,
+                        user.getId()
+                );
+
+        if (result.isEmpty()) {
+
+            throw new LinkNotFoundException();
+        }
+
+        Link link = result.get();
+
+        return mapToResponse(link);
     }
 
 

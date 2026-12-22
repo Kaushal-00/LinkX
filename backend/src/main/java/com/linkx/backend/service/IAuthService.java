@@ -4,6 +4,7 @@ import com.linkx.backend.dto.request.RegisterRequest;
 import com.linkx.backend.dto.request.UpdateProfileRequest;
 import com.linkx.backend.dto.request.ChangePasswordRequest;
 import com.linkx.backend.dto.response.UserResponse;
+import com.linkx.backend.entity.User;
 
 public interface IAuthService {
 
@@ -16,4 +17,6 @@ public interface IAuthService {
     boolean isUsernameAvailable(String username);
 
     void changePassword(ChangePasswordRequest request);
+
+    User getAuthenticatedUser();
 }

@@ -8,10 +8,12 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -63,5 +65,36 @@ public class LinkController {
                         "available", available
                 )
         );
+    }
+
+
+    // Retrieve All Links Owned by Current User
+
+    @GetMapping
+    public ResponseEntity<List<LinkResponse>> getMyLinks() {
+
+        List<LinkResponse> response =
+                linkService.getMyLinks();
+
+        return ResponseEntity
+                .ok()
+                .cacheControl(CacheControl.noStore())
+                .body(response);
+    }
+
+
+    // Retrieve Individual Link Owned by Current User
+
+    @GetMapping("/{id}")
+    public ResponseEntity<LinkResponse> getMyLink(
+            @PathVariable("id") Long id) {
+
+        LinkResponse response =
+                linkService.getMyLink(id);
+
+        return ResponseEntity
+                .ok()
+                .cacheControl(CacheControl.noStore())
+                .body(response);
     }
 }

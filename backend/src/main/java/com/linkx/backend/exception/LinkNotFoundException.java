@@ -6,4 +6,9 @@ public class LinkNotFoundException extends RuntimeException {
 
         super("Link not found: " + shortCode);
     }
+
+    public LinkNotFoundException() {
+
+        super("Link not found");
+    }
 }

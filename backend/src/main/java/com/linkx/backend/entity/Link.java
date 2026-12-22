@@ -53,6 +53,17 @@ public class Link {
     private Instant updatedAt;
 
 
+    // Link Owner
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "user_id",
+            updatable = false,
+            foreignKey = @ForeignKey(name = "fk_links_user")
+    )
+    private User user;
+
+
     // Default constructor required by JPA
 
     protected Link() {
@@ -61,16 +72,19 @@ public class Link {
 
     // Parameterized constructor
 
-    public Link(String originalUrl,
-                String shortCode,
-                String title,
-                Instant expiresAt) {
+    public Link(
+            String originalUrl,
+            String shortCode,
+            String title,
+            Instant expiresAt,
+            User user) {
 
         this.originalUrl = originalUrl;
         this.shortCode = shortCode;
         this.title = title;
         this.expiresAt = expiresAt;
         this.active = true;
+        this.user = java.util.Objects.requireNonNull(user);
     }
 
 
@@ -124,6 +138,11 @@ public class Link {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public User getUser() {
+
+        return user;
     }
 
 

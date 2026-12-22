@@ -269,7 +269,8 @@ public class AuthServiceImpl implements IAuthService {
 
     // Retrieve Authenticated User Entity
 
-    private User getAuthenticatedUser() {
+    @Override
+    public User getAuthenticatedUser() {
 
         Authentication authentication =
                 SecurityContextHolder.getContext()
