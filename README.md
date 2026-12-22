@@ -1,3 +1,4 @@
+
 # LinkX — URL Shortener & Link Management Platform
 
 LinkX is a full-stack, backend-focused URL shortening and link
@@ -38,6 +39,76 @@ Current Version: v0.2.0
 - Centralized exception handling
 - Consistent JSON error responses
 - Manual REST API testing using Postman
+
+## Phase 03 — User Authentication & Authorization
+
+### Implemented Features
+
+- User registration with unique email and username.
+- Secure password hashing using BCrypt.
+- Spring Security integration.
+- Session-based authentication and logout.
+- CSRF protection and credential-enabled CORS.
+- Current authenticated user retrieval.
+- User profile management.
+- Username availability and uniqueness validation.
+- Secure password changes and existing session invalidation.
+- Centralized authentication and authorization exception handling.
+- User-specific link ownership and retrieval.
+- Protection against unauthorized access to other users' links.
+- Public URL redirection without authentication.
+
+### Authentication APIs
+
+| Method | Endpoint | Access |
+|--------|----------|--------|
+| GET | /api/v1/auth/csrf | Public |
+| POST | /api/v1/auth/register | Public |
+| POST | /api/v1/auth/login | Public |
+| POST | /api/v1/auth/logout | Session |
+| GET | /api/v1/auth/me | Authenticated |
+| PUT | /api/v1/auth/profile | Authenticated |
+| GET | /api/v1/auth/username-availability | Authenticated |
+| PUT | /api/v1/auth/password | Authenticated |
+
+### Link Management APIs
+
+| Method | Endpoint | Access |
+|--------|----------|--------|
+| POST | /api/v1/links | Authenticated |
+| GET | /api/v1/links | Owner-specific |
+| GET | /api/v1/links/{id} | Owner-specific |
+| GET | /api/v1/links/availability | Authenticated |
+| GET | /r/{shortCode} | Public |
+
+### Authentication Workflow
+
+1. Retrieve a CSRF token.
+2. Submit email and password as URL-encoded form data.
+3. Maintain the JSESSIONID session cookie.
+4. Retrieve the authenticated user using /api/v1/auth/me.
+5. Retrieve a valid CSRF token for state-changing requests.
+6. Access protected resources.
+7. Logout to invalidate the authenticated session.
+
+### Database Relationship
+
+- One user can own multiple shortened links.
+- Each newly created link belongs to one authenticated user.
+- Link ownership is maintained using the user_id foreign key.
+- Legacy links without owners remain publicly accessible through
+  redirection, subject to their active and expiration status.
+
+### Project Status
+
+- [x] Phase 01 — Project Planning & Foundation
+- [x] Phase 02 — Core URL Shortening & Redirection
+- [x] Phase 03 — Authentication & Authorization
+- [ ] Phase 04 — Link Management & QR Code Generation
+- [ ] Phase 05 — Link Analytics
+- [ ] Phase 06 — Frontend Integration, Testing & Deployment
+
+Current development version: v0.3.0
 
 ## Features
 
@@ -290,9 +361,9 @@ Request:
 
 ```json
 {
-    "originalUrl": "https://github.com/Kaushal-00",
-    "customAlias": "my-github",
-    "title": "My GitHub"
+  "originalUrl": "https://github.com/Kaushal-00",
+  "customAlias": "my-github",
+  "title": "My GitHub"
 }
 ```
 
@@ -315,8 +386,8 @@ Example response:
 
 ```json
 {
-    "alias": "my-github",
-    "available": false
+  "alias": "my-github",
+  "available": false
 }
 ```
 
@@ -374,11 +445,11 @@ Example response:
 
 ```json
 {
-    "timestamp": "2026-12-21T10:30:00Z",
-    "status": 404,
-    "message": "Link not found: abc123",
-    "path": "/r/abc123",
-    "errors": []
+  "timestamp": "2026-12-21T10:30:00Z",
+  "status": 404,
+  "message": "Link not found: abc123",
+  "path": "/r/abc123",
+  "errors": []
 }
 ```
 
