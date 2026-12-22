@@ -1,11 +1,14 @@
 package com.linkx.backend.config;
 
+import com.linkx.backend.security.SecurityExceptionHandler;
+
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 import org.springframework.http.HttpMethod;
 
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -28,20 +31,24 @@ public class SecurityConfig {
 
     private final PasswordEncoder passwordEncoder;
 
+    private final SecurityExceptionHandler securityExceptionHandler;
+
 
     // Constructor Injection
 
     @Autowired
     public SecurityConfig(
             UserDetailsService userDetailsService,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            SecurityExceptionHandler securityExceptionHandler) {
 
         this.userDetailsService = userDetailsService;
         this.passwordEncoder = passwordEncoder;
+        this.securityExceptionHandler = securityExceptionHandler;
     }
 
 
-    // Configure Authentication Provider
+    // Authentication Provider
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
@@ -55,7 +62,7 @@ public class SecurityConfig {
     }
 
 
-    // Configure Spring Security Filter Chain
+    // Security Filter Chain
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -68,12 +75,12 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
 
 
-                // Keep CSRF Protection Enabled
+                // Enable CSRF Protection
 
                 .csrf(Customizer.withDefaults())
 
 
-                // Configure Session Management
+                // Session Management
 
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(
@@ -89,12 +96,10 @@ public class SecurityConfig {
 
                 // Configure Authentication Provider
 
-                .authenticationProvider(
-                        authenticationProvider()
-                )
+                .authenticationProvider(authenticationProvider())
 
 
-                // Configure Endpoint Authorization
+                // Public and Protected Endpoints
 
                 .authorizeHttpRequests(auth -> auth
 
@@ -125,15 +130,13 @@ public class SecurityConfig {
                 )
 
 
-                // Configure Login
+                // Login Configuration
 
                 .formLogin(form -> form
 
                         .loginPage("/api/v1/auth/login")
 
-                        .loginProcessingUrl(
-                                "/api/v1/auth/login"
-                        )
+                        .loginProcessingUrl("/api/v1/auth/login")
 
                         .usernameParameter("email")
 
@@ -148,18 +151,11 @@ public class SecurityConfig {
                                 }
                         )
 
-                        .failureHandler(
-                                (request, response, exception) -> {
-
-                                    response.setStatus(
-                                            HttpServletResponse.SC_UNAUTHORIZED
-                                    );
-                                }
-                        )
+                        .failureHandler(securityExceptionHandler)
                 )
 
 
-                // Configure Logout
+                // Logout Configuration
 
                 .logout(logout -> logout
 
@@ -182,26 +178,16 @@ public class SecurityConfig {
                 )
 
 
-                // Configure Security Exceptions
+                // Security Exception Handling
 
                 .exceptionHandling(exception -> exception
 
                         .authenticationEntryPoint(
-                                (request, response, e) -> {
-
-                                    response.setStatus(
-                                            HttpServletResponse.SC_UNAUTHORIZED
-                                    );
-                                }
+                                securityExceptionHandler
                         )
 
                         .accessDeniedHandler(
-                                (request, response, e) -> {
-
-                                    response.setStatus(
-                                            HttpServletResponse.SC_FORBIDDEN
-                                    );
-                                }
+                                securityExceptionHandler
                         )
                 );
 
