@@ -1,6 +1,8 @@
 package com.linkx.backend.service.impl;
 
 import com.linkx.backend.dto.request.CreateLinkRequest;
+import com.linkx.backend.dto.request.UpdateLinkRequest;
+import com.linkx.backend.dto.request.UpdateLinkStatusRequest;
 import com.linkx.backend.dto.response.LinkResponse;
 import com.linkx.backend.entity.Link;
 import com.linkx.backend.entity.User;
@@ -17,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -107,9 +110,10 @@ public class LinkServiceImpl implements ILinkService {
         User user = authService.getAuthenticatedUser();
 
         List<Link> links =
-                linkRepository.findAllByUser_IdOrderByCreatedAtDescIdDesc(
-                        user.getId()
-                );
+                linkRepository
+                        .findAllByUser_IdAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(
+                                user.getId()
+                        );
 
         List<LinkResponse> responses = new ArrayList<>();
 
@@ -122,7 +126,7 @@ public class LinkServiceImpl implements ILinkService {
     }
 
 
-    // Retrieve Individual Link Owned by Current User
+    // Retrieve Individual Owned Link
 
     @Override
     public LinkResponse getMyLink(Long id) {
@@ -130,7 +134,7 @@ public class LinkServiceImpl implements ILinkService {
         User user = authService.getAuthenticatedUser();
 
         Optional<Link> result =
-                linkRepository.findByIdAndUser_Id(
+                linkRepository.findByIdAndUser_IdAndDeletedAtIsNull(
                         id,
                         user.getId()
                 );
@@ -140,9 +144,93 @@ public class LinkServiceImpl implements ILinkService {
             throw new LinkNotFoundException();
         }
 
-        Link link = result.get();
+        return mapToResponse(result.get());
+    }
 
-        return mapToResponse(link);
+
+    // Retrieve Owned Link for Modification
+
+    private Link getOwnedLinkForUpdate(Long id) {
+
+        User user = authService.getAuthenticatedUser();
+
+        Optional<Link> result =
+                linkRepository.findOneByIdAndUser_IdAndDeletedAtIsNull(
+                        id,
+                        user.getId()
+                );
+
+        if (result.isEmpty()) {
+
+            throw new LinkNotFoundException();
+        }
+
+        return result.get();
+    }
+
+
+    // Update Link Information
+
+    @Transactional
+    @Override
+    public LinkResponse updateLink(
+            Long id,
+            UpdateLinkRequest request) {
+
+        Link link = getOwnedLinkForUpdate(id);
+
+        link.setOriginalUrl(request.originalUrl());
+
+        link.setTitle(request.title());
+
+        link.setExpiresAt(request.expiresAt());
+
+        Link updatedLink =
+                linkRepository.saveAndFlush(link);
+
+        return mapToResponse(updatedLink);
+    }
+
+
+    // Update Link Active Status
+
+    @Transactional
+    @Override
+    public LinkResponse updateLinkStatus(
+            Long id,
+            UpdateLinkStatusRequest request) {
+
+        Link link = getOwnedLinkForUpdate(id);
+
+        if (request.active() &&
+                link.getExpiresAt() != null &&
+                !link.getExpiresAt().isAfter(Instant.now())) {
+
+            throw new LinkUnavailableException(
+                    "Update the expiration date before activating this link"
+            );
+        }
+
+        link.setActive(request.active());
+
+        Link updatedLink =
+                linkRepository.saveAndFlush(link);
+
+        return mapToResponse(updatedLink);
+    }
+
+
+    // Delete Link
+
+    @Transactional
+    @Override
+    public void deleteLink(Long id) {
+
+        Link link = getOwnedLinkForUpdate(id);
+
+        link.markDeleted();
+
+        linkRepository.saveAndFlush(link);
     }
 
 
@@ -160,20 +248,26 @@ public class LinkServiceImpl implements ILinkService {
     @Override
     public String getOriginalUrl(String shortCode) {
 
-        // Find link using short code
-
         Optional<Link> result =
                 linkRepository.findByShortCode(shortCode);
 
-        // Check whether the link exists
-
         if (result.isEmpty()) {
+
             throw new LinkNotFoundException(shortCode);
         }
 
         Link link = result.get();
 
-        // Check whether the link is active
+
+        // Check Deleted Link
+
+        if (link.getDeletedAt() != null) {
+
+            throw new LinkNotFoundException(shortCode);
+        }
+
+
+        // Check Active Status
 
         if (!link.isActive()) {
 
@@ -182,7 +276,8 @@ public class LinkServiceImpl implements ILinkService {
             );
         }
 
-        // Check whether the link has expired
+
+        // Check Expiration
 
         if (link.getExpiresAt() != null &&
                 !link.getExpiresAt().isAfter(Instant.now())) {
@@ -191,8 +286,6 @@ public class LinkServiceImpl implements ILinkService {
                     "This link has expired"
             );
         }
-
-        // Return the original URL
 
         return link.getOriginalUrl();
     }

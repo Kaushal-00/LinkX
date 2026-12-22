@@ -1,7 +1,8 @@
 package com.linkx.backend.dto.request;
 
+import com.linkx.backend.util.UrlValidator;
+
 import jakarta.validation.constraints.*;
-import java.net.URI;
 import java.time.Instant;
 
 public record CreateLinkRequest(
@@ -31,26 +32,6 @@ public record CreateLinkRequest(
             return true;
         }
 
-        try {
-            URI uri = URI.create(originalUrl);
-
-            String scheme = uri.getScheme();
-            int port = uri.getPort();
-
-            boolean validScheme =
-                    "http".equalsIgnoreCase(scheme) ||
-                            "https".equalsIgnoreCase(scheme);
-
-            boolean validPort =
-                    port == -1 || (port >= 1 && port <= 65535);
-
-            return validScheme
-                    && uri.getHost() != null
-                    && uri.getRawUserInfo() == null
-                    && validPort;
-
-        } catch (IllegalArgumentException e) {
-            return false;
-        }
+        return UrlValidator.isValid(originalUrl);
     }
 }

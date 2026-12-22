@@ -1,6 +1,8 @@
 package com.linkx.backend.service;
 
 import com.linkx.backend.dto.request.CreateLinkRequest;
+import com.linkx.backend.dto.request.UpdateLinkRequest;
+import com.linkx.backend.dto.request.UpdateLinkStatusRequest;
 import com.linkx.backend.dto.response.LinkResponse;
 
 import java.util.List;
@@ -16,4 +18,13 @@ public interface ILinkService {
     List<LinkResponse> getMyLinks();
 
     LinkResponse getMyLink(Long id);
+
+    LinkResponse updateLink(Long id, UpdateLinkRequest request);
+
+    LinkResponse updateLinkStatus(
+            Long id,
+            UpdateLinkStatusRequest request
+    );
+
+    void deleteLink(Long id);
 }

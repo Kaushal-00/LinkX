@@ -52,6 +52,9 @@ public class Link {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
 
     // Link Owner
 
@@ -145,6 +148,11 @@ public class Link {
         return user;
     }
 
+    public Instant getDeletedAt() {
+
+        return deletedAt;
+    }
+
 
     // Setters
 
@@ -162,5 +170,13 @@ public class Link {
 
     public void setExpiresAt(Instant expiresAt) {
         this.expiresAt = expiresAt;
+    }
+
+
+    public void markDeleted() {
+
+        this.deletedAt = Instant.now();
+
+        this.active = false;
     }
 }

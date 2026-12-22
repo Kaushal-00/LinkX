@@ -1,6 +1,8 @@
 package com.linkx.backend.controller;
 
 import com.linkx.backend.dto.request.CreateLinkRequest;
+import com.linkx.backend.dto.request.UpdateLinkRequest;
+import com.linkx.backend.dto.request.UpdateLinkStatusRequest;
 import com.linkx.backend.dto.response.LinkResponse;
 import com.linkx.backend.service.ILinkService;
 
@@ -96,5 +98,54 @@ public class LinkController {
                 .ok()
                 .cacheControl(CacheControl.noStore())
                 .body(response);
+    }
+
+
+    // Update Link Information
+
+    @PutMapping("/{id}")
+    public ResponseEntity<LinkResponse> updateLink(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody UpdateLinkRequest request) {
+
+        LinkResponse response =
+                linkService.updateLink(id, request);
+
+        return ResponseEntity
+                .ok()
+                .cacheControl(CacheControl.noStore())
+                .body(response);
+    }
+
+
+    // Activate or Deactivate Link
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<LinkResponse> updateLinkStatus(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody UpdateLinkStatusRequest request) {
+
+        LinkResponse response =
+                linkService.updateLinkStatus(id, request);
+
+        return ResponseEntity
+                .ok()
+                .cacheControl(CacheControl.noStore())
+                .body(response);
+    }
+
+
+    // Delete Link
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteLink(
+            @PathVariable("id") Long id) {
+
+        linkService.deleteLink(id);
+
+        return ResponseEntity
+                .noContent()
+                .cacheControl(CacheControl.noStore())
+                .build();
     }
 }
