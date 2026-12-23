@@ -12,7 +12,7 @@ user-friendly interface.
 
 Currently under active development.
 
-Current Version: v0.4.0
+Current Version: v0.5.0
 
 ### Phase 01 — Project Planning & Foundation ✅
 
@@ -104,10 +104,10 @@ Current Version: v0.4.0
 - [x] Phase 02 — Core URL Shortening & Redirection
 - [x] Phase 03 — Authentication & Authorization
 - [x] Phase 04 — Link Management & QR Code Generation
-- [ ] Phase 05 — Link Analytics
+- [x] Phase 05 — Link Analytics
 - [ ] Phase 06 — Frontend Integration, Testing & Deployment
 
-Current development version: v0.4.0
+Current development version: v0.5.0
 
 ## Features
 
@@ -153,11 +153,36 @@ Current development version: v0.4.0
 - Persistent QR functionality when destination URLs change,
   provided the shortened URL remains unchanged.
 
+### Link Analytics & Traffic Tracking
+
+- Automatic click tracking during public URL redirection.
+- Individual link performance analytics.
+- Total, daily, last 7 days and last 30 days click counts.
+- Last accessed date and time.
+- Browser, device type and operating system detection.
+- Referral source hostname extraction.
+- Daily traffic data for visualization.
+- Database-level aggregation using COUNT, MAX and GROUP BY.
+- User-specific dashboard statistics.
+- Ownership-based analytics authorization.
+- Independent analytics transactions and failure handling.
+- Privacy-conscious visitor information collection.
+- Composite database indexing for efficient analytics queries.
+
+### Analytics Design
+
+- Each recorded GET redirection creates a visit record.
+- Invalid, inactive, expired and deleted links are excluded.
+- HEAD requests and QR code generation do not count as visits.
+- Reporting periods use UTC.
+- Repeated visits and bots contribute to total click counts.
+- Visitor IP addresses and raw request headers are not stored.
+- Dashboard statistics exclude soft-deleted links.
+- Analytics failures do not unnecessarily interrupt valid redirection.
+
 ### Planned
 
 - Centralized link management dashboard
-- Individual link analytics
-- Click tracking and traffic insights
 - Responsive light and dark themes
 - Application deployment
 
@@ -358,6 +383,8 @@ http://localhost:8080
 | DELETE | `/api/v1/links/{id}` | Soft delete link |
 | GET | `/api/v1/links/{id}/qr-code` | Preview QR code |
 | GET | `/api/v1/links/{id}/qr-code/download` | Download QR code as PNG |
+| GET | `/api/v1/links/{id}/analytics` | Retrieve individual link analytics |
+| GET | `/api/v1/dashboard/statistics` | Retrieve user dashboard statistics |
 | GET | `/r/{shortCode}` | Redirect to the original URL |
 
 ### Link Management APIs
@@ -391,6 +418,18 @@ http://localhost:8080
 
 Both QR code endpoints require an authenticated session
 and verify link ownership.
+
+### Analytics APIs
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/v1/links/{id}/analytics | Retrieve individual link analytics |
+| GET | /api/v1/dashboard/statistics | Retrieve user dashboard statistics |
+
+Both endpoints require an authenticated session.
+
+Individual link analytics are accessible only to the link owner.
+Soft-deleted links are excluded from analytics access.
 
 ### Public Redirection
 
@@ -542,7 +581,7 @@ Additional REST APIs will be introduced in upcoming phases.
 - [x] Phase 02 — Core URL Shortening & Redirection
 - [x] Phase 03 — Authentication & User Management
 - [x] Phase 04 — Link Management & QR Code Generation
-- [ ] Phase 05 — Link Analytics & Traffic Tracking
+- [x] Phase 05 — Link Analytics & Traffic Tracking
 - [ ] Phase 06 — Frontend Development & Deployment
 
 ## Git Branching Strategy

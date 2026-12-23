@@ -14,12 +14,36 @@
 |---|---|---|
 | User | users | Phase 03 |
 | Link | links | Phase 02 |
-| ClickEvent | click_events | Phase 04 |
+| LinkVisit | link_visits | Phase 05 |
 
 ## Entity Relationships
 
 - User to Link: One-to-Many
-- Link to ClickEvent: One-to-Many
+- Link to LinkVisit: One-to-Many
+
+## Table Design
+
+### link_visits
+
+Stores individual visit events for shortened URLs.
+
+| Column | Description |
+|--------|-------------|
+| id | Primary key |
+| link_id | Foreign key referencing links.id |
+| visited_at | Visit timestamp |
+| browser | Detected browser or client |
+| device_type | Detected device category |
+| operating_system | Detected operating system |
+| referrer_host | Referring website hostname |
+
+Relationship: One Link to Many Link Visits.
+
+Composite Index:
+idx_link_visits_link_visited_at (link_id, visited_at)
+
+Foreign Key:
+fk_link_visits_link
 
 ## Design Decisions
 
