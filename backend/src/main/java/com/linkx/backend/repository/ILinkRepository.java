@@ -81,4 +81,40 @@ public interface ILinkRepository extends JpaRepository<Link, Long> {
             @Param("now") Instant now,
             Pageable pageable
     );
+
+
+    // Total Links Belonging to User
+
+    long countByUser_IdAndDeletedAtIsNull(Long userId);
+
+
+    // Count Active and Non-expired Links
+
+    @Query("""
+            SELECT COUNT(l)
+            FROM Link l
+            WHERE l.user.id = :userId
+            AND l.deletedAt IS NULL
+            AND l.active = true
+            AND (l.expiresAt IS NULL OR l.expiresAt > :now)
+            """)
+    long countActiveLinksByUserId(
+            @Param("userId") Long userId,
+            @Param("now") Instant now
+    );
+
+
+    // Count Expired Links
+
+    @Query("""
+            SELECT COUNT(l)
+            FROM Link l
+            WHERE l.user.id = :userId
+            AND l.deletedAt IS NULL
+            AND l.expiresAt <= :now
+            """)
+    long countExpiredLinksByUserId(
+            @Param("userId") Long userId,
+            @Param("now") Instant now
+    );
 }
