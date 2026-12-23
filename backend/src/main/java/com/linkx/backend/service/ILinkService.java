@@ -5,6 +5,7 @@ import com.linkx.backend.dto.request.UpdateLinkRequest;
 import com.linkx.backend.dto.request.UpdateLinkStatusRequest;
 import com.linkx.backend.dto.response.LinkResponse;
 import com.linkx.backend.dto.response.LinkPageResponse;
+import com.linkx.backend.dto.response.RedirectLinkResponse;
 
 public interface ILinkService {
 
@@ -13,6 +14,8 @@ public interface ILinkService {
     boolean isAliasAvailable(String alias);
 
     String getOriginalUrl(String shortCode);
+
+    RedirectLinkResponse getRedirectLink(String shortCode);
 
     LinkPageResponse getMyLinks(
             String search,

@@ -5,6 +5,7 @@ import com.linkx.backend.dto.request.UpdateLinkRequest;
 import com.linkx.backend.dto.request.UpdateLinkStatusRequest;
 import com.linkx.backend.dto.response.LinkResponse;
 import com.linkx.backend.dto.response.LinkPageResponse;
+import com.linkx.backend.dto.response.RedirectLinkResponse;
 import com.linkx.backend.entity.Link;
 import com.linkx.backend.entity.User;
 import com.linkx.backend.exception.AliasAlreadyExistsException;
@@ -298,13 +299,27 @@ public class LinkServiceImpl implements ILinkService {
     }
 
 
-    // Get Original URL for Redirection
+    // Get Original URL
 
     @Override
     public String getOriginalUrl(String shortCode) {
 
+        return getRedirectLink(shortCode).originalUrl();
+    }
+
+
+    // Retrieve Link Information for Public Redirection
+
+    @Override
+    public RedirectLinkResponse getRedirectLink(String shortCode) {
+
+        // Find Link Using Short Code
+
         Optional<Link> result =
                 linkRepository.findByShortCode(shortCode);
+
+
+        // Check Whether Link Exists
 
         if (result.isEmpty()) {
 
@@ -314,7 +329,7 @@ public class LinkServiceImpl implements ILinkService {
         Link link = result.get();
 
 
-        // Check Deleted Link
+        // Check Whether Link Has Been Deleted
 
         if (link.getDeletedAt() != null) {
 
@@ -322,7 +337,7 @@ public class LinkServiceImpl implements ILinkService {
         }
 
 
-        // Check Active Status
+        // Check Whether Link Is Active
 
         if (!link.isActive()) {
 
@@ -332,17 +347,23 @@ public class LinkServiceImpl implements ILinkService {
         }
 
 
-        // Check Expiration
+        // Check Whether Link Has Expired
 
-        if (link.getExpiresAt() != null &&
-                !link.getExpiresAt().isAfter(Instant.now())) {
+        if (link.getExpiresAt() != null
+                && !link.getExpiresAt().isAfter(Instant.now())) {
 
             throw new LinkUnavailableException(
                     "This link has expired"
             );
         }
 
-        return link.getOriginalUrl();
+
+        // Return Required Link Information
+
+        return new RedirectLinkResponse(
+                link.getId(),
+                link.getOriginalUrl()
+        );
     }
 
 
