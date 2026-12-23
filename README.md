@@ -1,4 +1,3 @@
-
 # LinkX — URL Shortener & Link Management Platform
 
 LinkX is a full-stack, backend-focused URL shortening and link
@@ -13,7 +12,7 @@ user-friendly interface.
 
 Currently under active development.
 
-Current Version: v0.2.0
+Current Version: v0.4.0
 
 ### Phase 01 — Project Planning & Foundation ✅
 
@@ -104,11 +103,11 @@ Current Version: v0.2.0
 - [x] Phase 01 — Project Planning & Foundation
 - [x] Phase 02 — Core URL Shortening & Redirection
 - [x] Phase 03 — Authentication & Authorization
-- [ ] Phase 04 — Link Management & QR Code Generation
+- [x] Phase 04 — Link Management & QR Code Generation
 - [ ] Phase 05 — Link Analytics
 - [ ] Phase 06 — Frontend Integration, Testing & Deployment
 
-Current development version: v0.3.0
+Current development version: v0.4.0
 
 ## Features
 
@@ -132,15 +131,31 @@ Current development version: v0.3.0
 - Public URL redirection
 - Centralized exception handling and JSON error responses
 
+### Link Management
+
+- Create shortened URLs with random or custom aliases.
+- Retrieve and manage authenticated user's links.
+- Update destination URLs, titles and expiration dates.
+- Activate and deactivate links.
+- Soft deletion with permanent alias reservation.
+- Search links by title, short code or original URL.
+- Filter links by active, inactive and expired status.
+- Sort links by newest, oldest or title.
+- Database-level pagination.
+- Ownership-based authorization.
+
+### QR Code Generation
+
+- Dynamic QR code generation using ZXing.
+- QR code preview and PNG download.
+- In-memory image generation without file storage.
+- Ownership-protected QR code APIs.
+- Persistent QR functionality when destination URLs change,
+  provided the shortened URL remains unchanged.
+
 ### Planned
 
-- User registration and authentication
-- User management and link ownership
 - Centralized link management dashboard
-- Link activation and deactivation through management APIs
-- Link expiration management
-- Search, filtering and sorting
-- QR code generation and download
 - Individual link analytics
 - Click tracking and traffic insights
 - Responsive light and dark themes
@@ -157,6 +172,7 @@ Current development version: v0.3.0
 - Spring Data JPA
 - Hibernate
 - Maven
+- ZXing — QR code generation and PNG image processing
 
 ### Frontend
 
@@ -335,7 +351,72 @@ http://localhost:8080
 | GET | `/api/v1/health/database` | Database connectivity status |
 | POST | `/api/v1/links` | Create a shortened URL |
 | GET | `/api/v1/links/availability?alias={alias}` | Check alias availability |
+| GET | `/api/v1/links` | Search, filter, sort and paginate links |
+| GET | `/api/v1/links/{id}` | Retrieve individual link |
+| PUT | `/api/v1/links/{id}` | Update link details |
+| PATCH | `/api/v1/links/{id}/status` | Update active status |
+| DELETE | `/api/v1/links/{id}` | Soft delete link |
+| GET | `/api/v1/links/{id}/qr-code` | Preview QR code |
+| GET | `/api/v1/links/{id}/qr-code/download` | Download QR code as PNG |
 | GET | `/r/{shortCode}` | Redirect to the original URL |
+
+### Link Management APIs
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/v1/links | Create shortened link |
+| GET | /api/v1/links | Search, filter, sort and paginate links |
+| GET | /api/v1/links/{id} | Retrieve individual link |
+| GET | /api/v1/links/availability?alias= | Check alias availability |
+| PUT | /api/v1/links/{id} | Update link details |
+| PATCH | /api/v1/links/{id}/status | Update active status |
+| DELETE | /api/v1/links/{id} | Soft delete link |
+
+### Link Listing Query Parameters
+
+| Parameter | Default | Supported Values |
+|-----------|---------|------------------|
+| search | Empty | Title, short code or original URL |
+| status | ALL | ALL, ACTIVE, INACTIVE, EXPIRED |
+| page | 0 | Zero-based page number |
+| size | 10 | 1–100 |
+| sort | newest | newest, oldest, title |
+
+### QR Code APIs
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/v1/links/{id}/qr-code | Preview QR code |
+| GET | /api/v1/links/{id}/qr-code/download | Download QR code as PNG |
+
+Both QR code endpoints require an authenticated session
+and verify link ownership.
+
+### Public Redirection
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /r/{shortCode} | Redirect to the original URL |
+
+### Example search request
+
+```http
+GET /api/v1/links?search=github&status=ACTIVE&page=0&size=10&sort=newest
+```
+
+### Example pagination response structure
+
+```json
+{
+    "content": [],
+    "page": 0,
+    "size": 10,
+    "totalElements": 0,
+    "totalPages": 0,
+    "first": true,
+    "last": true
+}
+```
 
 ### Backend Health
 
@@ -457,14 +538,12 @@ Additional REST APIs will be introduced in upcoming phases.
 
 ## Development Roadmap
 
-| Phase | Description | Status |
-|-------|-------------|--------|
-| 01 | Project Planning & Foundation | Completed |
-| 02 | Core URL Shortening & Redirection | Completed |
-| 03 | Authentication & Link Management | Planned |
-| 04 | QR Code Generation & Analytics | Planned |
-| 05 | Frontend Development & Integration | Planned |
-| 06 | Testing, Optimization & Deployment | Planned |
+- [x] Phase 01 — Project Planning & Foundation
+- [x] Phase 02 — Core URL Shortening & Redirection
+- [x] Phase 03 — Authentication & User Management
+- [x] Phase 04 — Link Management & QR Code Generation
+- [ ] Phase 05 — Link Analytics & Traffic Tracking
+- [ ] Phase 06 — Frontend Development & Deployment
 
 ## Git Branching Strategy
 
