@@ -144,14 +144,32 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/auth/csrf",
-                                "/api/health",
-                                "/api/health/**",
                                 "/r/**"
                         ).permitAll()
 
                         .requestMatchers(
                                 HttpMethod.HEAD,
                                 "/r/**"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+
+                                "/",
+                                "/index.html",
+
+                                "/login",
+                                "/register",
+                                "/dashboard",
+                                "/profile",
+                                "/links/{id}/analytics",
+
+                                "/assets/**",
+                                "/favicon.ico",
+                                "/favicon.svg",
+
+                                "/api/v1/health"
+
                         ).permitAll()
 
                         .anyRequest().authenticated()
