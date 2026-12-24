@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 import {
     Copy,
     Share2,
@@ -5,7 +7,9 @@ import {
     Trash2,
     MousePointerClick,
     ExternalLink,
-    Power
+    Power,
+    QrCode,
+    ChartColumn
 } from 'lucide-react'
 
 import type { LinkData } from '../types/link.types'
@@ -19,6 +23,7 @@ interface LinkCardProps {
     onEdit: () => void
     onToggle: () => void
     onDelete: () => void
+    onQrCode: () => void
 }
 
 
@@ -29,7 +34,8 @@ export default function LinkCard({
     onShare,
     onEdit,
     onToggle,
-    onDelete
+    onDelete,
+    onQrCode
 }: LinkCardProps) {
 
     const expired = link.expiresAt !== null
@@ -152,6 +158,32 @@ export default function LinkCard({
                 >
                     <Pencil size={15} /> Edit
                 </button>
+
+
+                <button
+                    type="button"
+                    className="btn-secondary"
+                    disabled={disabled}
+                    onClick={onQrCode}
+                >
+
+                    <QrCode size={16} />
+
+                    QR Code
+
+                </button>
+
+
+                <Link
+                    to={`/links/${link.id}/analytics`}
+                    className="btn-secondary"
+                >
+
+                    <ChartColumn size={16} />
+
+                    Analytics
+
+                </Link>
 
 
                 <button

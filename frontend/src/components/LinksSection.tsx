@@ -21,6 +21,7 @@ import type {
 
 import LinkCard from './LinkCard'
 import LinkDialog from './LinkDialog'
+import QrCodeDialog from './QrCodeDialog'
 
 
 interface LinksSectionProps {
@@ -66,6 +67,8 @@ export default function LinksSection({
     const [dialog, setDialog] =
         useState<DialogState>(null)
 
+    const [qrLink, setQrLink] = useState<LinkData | null>(null)
+
 
     // Load Links from Backend
 
@@ -76,6 +79,7 @@ export default function LinksSection({
         async function loadLinks() {
 
             setLoading(true)
+
             setError('')
 
             try {
@@ -434,6 +438,7 @@ export default function LinksSection({
                             }
                             onToggle={() => void toggleLink(link)}
                             onDelete={() => void deleteLink(link)}
+                            onQrCode={() => setQrLink(link)}
                         />
 
                     ))}
@@ -522,6 +527,17 @@ export default function LinksSection({
                         : undefined}
                     onClose={() => setDialog(null)}
                     onSaved={handleSaved}
+                />
+
+            )}
+
+
+            {qrLink && (
+
+                <QrCodeDialog
+                    key={qrLink.id}
+                    link={qrLink}
+                    onClose={() => setQrLink(null)}
                 />
 
             )}

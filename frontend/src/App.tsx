@@ -10,6 +10,7 @@ import AppLayout from './components/AppLayout'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 import ProfilePage from './pages/ProfilePage'
+import AnalyticsPage from './pages/AnalyticsPage'
 
 
 export default function App() {
@@ -109,6 +110,11 @@ export default function App() {
                 <Route
                     path="/profile"
                     element={<ProfilePage />}
+                />
+
+                <Route
+                    path="/links/:id/analytics"
+                    element={<AnalyticsPage />}
                 />
 
             </Route>
