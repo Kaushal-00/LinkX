@@ -12,7 +12,8 @@ public record LinkResponse(
         boolean active,
         Instant expiresAt,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        long totalClicks
 
 ) {
 }

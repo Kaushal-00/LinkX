@@ -32,6 +32,7 @@ public class LinkController {
 
     @Autowired
     public LinkController(ILinkService linkService) {
+
         this.linkService = linkService;
     }
 
@@ -70,6 +71,19 @@ public class LinkController {
                         "available", available
                 )
         );
+    }
+
+
+    // Suggest Random Short Alias
+
+    @GetMapping("/suggest-alias")
+    public ResponseEntity<Map<String, String>> suggestAlias() {
+
+        String alias = linkService.suggestAlias();
+
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(Map.of("alias", alias));
     }
 
 

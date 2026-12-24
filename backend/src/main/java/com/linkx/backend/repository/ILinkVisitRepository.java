@@ -147,4 +147,20 @@ public interface ILinkVisitRepository
             @Param("start") Instant start,
             @Param("end") Instant end
     );
+
+
+    // Count Clicks for Multiple Owned Links
+
+    @Query("""
+            SELECT v.link.id, COUNT(v)
+            FROM LinkVisit v
+            WHERE v.link.id IN :linkIds
+            AND v.link.user.id = :userId
+            AND v.link.deletedAt IS NULL
+            GROUP BY v.link.id
+            """)
+    List<Object[]> countClicksForLinks(
+            @Param("linkIds") List<Long> linkIds,
+            @Param("userId") Long userId
+    );
 }

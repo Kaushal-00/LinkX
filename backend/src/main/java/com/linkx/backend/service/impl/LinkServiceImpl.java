@@ -12,6 +12,7 @@ import com.linkx.backend.exception.AliasAlreadyExistsException;
 import com.linkx.backend.exception.LinkNotFoundException;
 import com.linkx.backend.exception.LinkUnavailableException;
 import com.linkx.backend.repository.ILinkRepository;
+import com.linkx.backend.repository.ILinkVisitRepository;
 import com.linkx.backend.service.ILinkService;
 import com.linkx.backend.service.IAuthService;
 import com.linkx.backend.util.AliasGenerator;
@@ -32,11 +33,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class LinkServiceImpl implements ILinkService {
 
     private final ILinkRepository linkRepository;
+    private final ILinkVisitRepository linkVisitRepository;
     private final AliasGenerator aliasGenerator;
     private final IAuthService authService;
     private final String baseUrl;
@@ -47,11 +51,13 @@ public class LinkServiceImpl implements ILinkService {
     @Autowired
     public LinkServiceImpl(
             ILinkRepository linkRepository,
+            ILinkVisitRepository linkVisitRepository,
             AliasGenerator aliasGenerator,
             IAuthService authService,
             @Value("${linkx.base-url}") String baseUrl) {
 
         this.linkRepository = linkRepository;
+        this.linkVisitRepository = linkVisitRepository;
         this.aliasGenerator = aliasGenerator;
         this.authService = authService;
         this.baseUrl = baseUrl;
@@ -85,17 +91,15 @@ public class LinkServiceImpl implements ILinkService {
 
                 Link savedLink = linkRepository.saveAndFlush(link);
 
-                return mapToResponse(savedLink);
+                return mapToResponse(savedLink, 0L);
 
             } catch (DataIntegrityViolationException e) {
 
                 if (!isShortCodeConflict(e)) {
-
                     throw e;
                 }
 
                 if (request.customAlias() != null) {
-
                     throw new AliasAlreadyExistsException(shortCode);
                 }
 
@@ -158,13 +162,49 @@ public class LinkServiceImpl implements ILinkService {
         );
 
 
-        // Convert Link entities into response DTOs
+        // Collect IDs of Links on Current Page
+
+        List<Long> linkIds = new ArrayList<>();
+
+        for (Link link : linkPage.getContent()) {
+
+            linkIds.add(link.getId());
+        }
+
+
+        // Retrieve Click Counts in One Query
+
+        Map<Long, Long> clicksByLink = new HashMap<>();
+
+        if (!linkIds.isEmpty()) {
+
+            List<Object[]> results =
+                    linkVisitRepository.countClicksForLinks(
+                            linkIds,
+                            user.getId()
+                    );
+
+            for (Object[] row : results) {
+
+                Long linkId = ((Number) row[0]).longValue();
+
+                long clicks = ((Number) row[1]).longValue();
+
+                clicksByLink.put(linkId, clicks);
+            }
+        }
+
+
+        // Map Link Entities to Response DTOs
 
         List<LinkResponse> links = new ArrayList<>();
 
         for (Link link : linkPage.getContent()) {
 
-            links.add(mapToResponse(link));
+            long clicks =
+                    clicksByLink.getOrDefault(link.getId(), 0L);
+
+            links.add(mapToResponse(link, clicks));
         }
 
 
@@ -299,6 +339,15 @@ public class LinkServiceImpl implements ILinkService {
     }
 
 
+    // Suggest Random Short Alias
+
+    @Override
+    public String suggestAlias() {
+
+        return aliasGenerator.resolveAlias(null);
+    }
+
+
     // Get Original URL
 
     @Override
@@ -414,9 +463,22 @@ public class LinkServiceImpl implements ILinkService {
     }
 
 
-    // Convert Entity to Response DTO
+    // Map Individual Link Response
 
     private LinkResponse mapToResponse(Link link) {
+
+        long totalClicks =
+                linkVisitRepository.countByLink_Id(link.getId());
+
+        return mapToResponse(link, totalClicks);
+    }
+
+
+    // Map Link Response With Known Click Count
+
+    private LinkResponse mapToResponse(
+            Link link,
+            long totalClicks) {
 
         String shortUrl =
                 baseUrl + "/r/" + link.getShortCode();
@@ -430,7 +492,8 @@ public class LinkServiceImpl implements ILinkService {
                 link.isActive(),
                 link.getExpiresAt(),
                 link.getCreatedAt(),
-                link.getUpdatedAt()
+                link.getUpdatedAt(),
+                totalClicks
         );
     }
 

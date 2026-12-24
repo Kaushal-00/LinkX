@@ -38,4 +38,7 @@ public interface ILinkService {
     );
 
     void deleteLink(Long id);
+
+    String suggestAlias();
+
 }
