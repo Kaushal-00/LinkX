@@ -9,6 +9,7 @@ import { useAuth } from './context/AuthContext'
 import AppLayout from './components/AppLayout'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
+import ProfilePage from './pages/ProfilePage'
 
 
 export default function App() {
@@ -103,6 +104,11 @@ export default function App() {
                 <Route
                     path="/dashboard"
                     element={<DashboardPage />}
+                />
+
+                <Route
+                    path="/profile"
+                    element={<ProfilePage />}
                 />
 
             </Route>

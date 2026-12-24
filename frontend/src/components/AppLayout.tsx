@@ -6,7 +6,11 @@ import {
     Outlet
 } from 'react-router-dom'
 
-import { Link2, LogOut } from 'lucide-react'
+import {
+    Link2,
+    LogOut,
+    UserRound
+} from 'lucide-react'
 
 import { useAuth } from '../context/AuthContext'
 import { getErrorMessage } from '../services/api'
@@ -93,6 +97,22 @@ export default function AppLayout() {
                             </p>
 
                         </div>
+
+
+                        <Link
+                            to="/profile"
+                            className="btn-secondary"
+                            aria-label="Account settings"
+                            title="Account settings"
+                        >
+
+                            <UserRound size={18} />
+
+                            <span className="hidden md:inline">
+                                Profile
+                            </span>
+
+                        </Link>
 
 
                         <ThemeToggle />

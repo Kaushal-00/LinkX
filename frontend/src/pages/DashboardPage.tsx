@@ -18,6 +18,8 @@ import { dashboardService } from '../services/dashboard.service'
 
 import { getErrorMessage } from '../services/api'
 
+import LinksSection from '../components/LinksSection'
+
 import type {
     DashboardStatistics
 } from '../types/dashboard.types'
@@ -46,7 +48,6 @@ export default function DashboardPage() {
         async function loadStatistics() {
 
             setLoading(true)
-
             setError('')
 
             try {
@@ -215,6 +216,7 @@ export default function DashboardPage() {
                             </p>
 
                         </div>
+
                     )
                 })}
 
@@ -226,6 +228,14 @@ export default function DashboardPage() {
                 Daily statistics use UTC.
 
             </p>
+
+
+            <LinksSection
+                refresh={refresh}
+                onChanged={() =>
+                    setRefresh(previous => previous + 1)
+                }
+            />
 
         </div>
     )

@@ -168,6 +168,21 @@ export default function AuthPage({ mode }: AuthPageProps) {
                     )}
 
 
+                    {!isRegister
+                        && new URLSearchParams(location.search)
+                            .get('passwordChanged') === '1'
+                        && (
+
+                            <div className="success-message mb-4" role="status">
+
+                                Password changed successfully.
+                                Sign in with your new password.
+
+                            </div>
+
+                        )}
+
+
                     <form
                         onSubmit={handleSubmit}
                         className="space-y-4"
