@@ -8,11 +8,26 @@ The platform aims to provide centralized link management, QR code
 generation and detailed link analytics through a clean and
 user-friendly interface.
 
+## Live Demo
+
+Access LinkX here:
+
+[Launch LinkX](https://linkx-kaushal.onrender.com/)
+
+Note: The application is hosted on a free cloud
+instance. The first request after inactivity may
+take approximately one minute.
+
 ## Project Status
 
-Currently under active development.
+Version: v1.0.0
 
-Current Version: v0.5.0
+Core development completed.
+
+LinkX supports URL shortening, custom aliases,
+public redirection, session-based authentication,
+link management, QR code generation, traffic
+analytics and a responsive web dashboard.
 
 ### Phase 01 — Project Planning & Foundation ✅
 
@@ -105,9 +120,9 @@ Current Version: v0.5.0
 - [x] Phase 03 — Authentication & Authorization
 - [x] Phase 04 — Link Management & QR Code Generation
 - [x] Phase 05 — Link Analytics
-- [ ] Phase 06 — Frontend Integration, Testing & Deployment
+- [x] Phase 06 — Frontend Integration, Testing & Deployment
 
-Current development version: v0.5.0
+Current version: v1.0.0
 
 ## Features
 
@@ -121,7 +136,6 @@ Current development version: v0.5.0
 - REST API architecture
 - Centralized CORS configuration
 - Backend and database health APIs
-- Frontend system status page
 - Git-based development workflow
 - URL shortening with random and custom aliases
 - Alias availability checking and validation
@@ -130,6 +144,9 @@ Current development version: v0.5.0
 - Active and inactive link handling
 - Public URL redirection
 - Centralized exception handling and JSON error responses
+- Centralized link management dashboard
+- Responsive light and dark themes
+- Application deployment
 
 ### Link Management
 
@@ -180,24 +197,19 @@ Current development version: v0.5.0
 - Dashboard statistics exclude soft-deleted links.
 - Analytics failures do not unnecessarily interrupt valid redirection.
 
-### Planned
-
-- Centralized link management dashboard
-- Responsive light and dark themes
-- Application deployment
-
 ## Technology Stack
 
 ### Backend
 
-- Java
+- Java 25
 - Spring Boot
 - Spring MVC
-- Spring REST
+- Spring Security
 - Spring Data JPA
 - Hibernate
+- REST APIs
 - Maven
-- ZXing — QR code generation and PNG image processing
+- ZXing
 
 ### Frontend
 
@@ -205,13 +217,21 @@ Current development version: v0.5.0
 - TypeScript
 - Vite
 - Tailwind CSS
+- Recharts
 - Fetch API
 
 ### Database
 
-- MySQL
+- MySQL (Local Development)
+- TiDB Cloud (Production)
 - MySQL Connector/J
 - HikariCP
+
+### Deployment
+
+- Docker
+- Render
+- Git and GitHub
 
 ### Development Tools
 
@@ -219,7 +239,6 @@ Current development version: v0.5.0
 - Visual Studio Code
 - Postman
 - MySQL Workbench
-- Git and GitHub
 
 ## System Architecture
 
@@ -230,7 +249,7 @@ flowchart TD
     C[Service Layer]
     D[Repository Layer]
     E[Spring Data JPA / Hibernate]
-    F[(MySQL Database)]
+    F[(MySQL / TiDB Cloud Database)]
 
     A <-->|HTTP / JSON| B
     B --> C
@@ -245,29 +264,24 @@ with a separate React frontend maintained in a single repository.
 The backend follows a layered architecture that separates
 request handling, business logic and database operations.
 
-The service and repository layers currently support core URL
-shortening, alias availability checking and public URL redirection.
+In production, the React production build and Spring Boot
+backend are packaged into a single executable JAR and
+deployed using Docker on Render.
 
-These layers will be expanded during the upcoming development phases.
+Spring Boot serves both the React frontend and REST APIs
+through its embedded Tomcat server.
 
 ## Project Structure
 
 ```text
 LinkX/
-├── backend/
-│   ├── .mvn/
-│   ├── src/
-│   ├── pom.xml
-│   ├── mvnw
-│   └── mvnw.cmd
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   ├── package.json
-│   ├── tsconfig.json
-│   └── vite.config.ts
-├── Docs/
+├── backend/       # Spring Boot application
+├── frontend/      # React TypeScript application
+├── Docs/          # Project documentation
+├── Dockerfile
+├── .dockerignore
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
@@ -469,7 +483,7 @@ and available to receive requests.
 **GET** `/api/v1/health/database`
 
 Checks whether the backend can successfully connect
-to the MySQL database.
+to the configured database.
 
 ### Create Shortened Link
 
@@ -573,8 +587,6 @@ Example response:
 }
 ```
 
-Additional REST APIs will be introduced in upcoming phases.
-
 ## Development Roadmap
 
 - [x] Phase 01 — Project Planning & Foundation
@@ -582,7 +594,7 @@ Additional REST APIs will be introduced in upcoming phases.
 - [x] Phase 03 — Authentication & User Management
 - [x] Phase 04 — Link Management & QR Code Generation
 - [x] Phase 05 — Link Analytics & Traffic Tracking
-- [ ] Phase 06 — Frontend Development & Deployment
+- [x] Phase 06 — Frontend Development & Deployment
 
 ## Git Branching Strategy
 
